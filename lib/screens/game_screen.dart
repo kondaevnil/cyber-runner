@@ -22,7 +22,8 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen>
+  with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static int _sessionBestScore = 0;
 
   final GameState _gameState = GameState();
@@ -46,6 +47,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _gameState.difficulty = widget.initialDifficulty;
     _applyDifficulty();
     _player = Player(x: 0, y: 0);
@@ -62,9 +64,22 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     AudioService.instance.stopBackground();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      AudioService.instance.stopBackground();
+    }
+    if (state == AppLifecycleState.resumed && _gameState.isPlaying) {
+      AudioService.instance.playBackground();
+    }
   }
 
   void _applyDifficulty() {
