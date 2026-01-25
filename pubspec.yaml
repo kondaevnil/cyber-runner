@@ -1,0 +1,22 @@
+name: cyber_runner
+version: 1.0.0+1
+description: Cyber Runner endless runner
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  audioplayers: ^6.1.0
+  shared_preferences: ^2.2.3
+  google_fonts: ^6.1.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/jump.wav
+    - assets/audio/collision.wav
+    - assets/audio/score_milestone.wav
+    - assets/audio/background_music.mp3
