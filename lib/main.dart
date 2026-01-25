@@ -8,6 +8,7 @@ import 'utils/constants.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await StorageService.instance.init();
+  await AudioService.instance.init();
   AudioService.instance.setEnabled(StorageService.instance.soundEnabled);
   runApp(const CyberRunnerApp());
 }

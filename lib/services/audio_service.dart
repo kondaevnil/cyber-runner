@@ -9,6 +9,34 @@ class AudioService {
   final AudioPlayer _bgmPlayer = AudioPlayer();
   bool _enabled = true;
 
+  Future<void> init() async {
+    final bgmContext = AudioContext(
+      android: AudioContextAndroid(
+        usageType: AndroidUsageType.game,
+        contentType: AndroidContentType.music,
+        audioFocus: AndroidAudioFocus.none,
+      ),
+      iOS: AudioContextIOS(
+        category: AVAudioSessionCategory.playback,
+        options: {AVAudioSessionOptions.mixWithOthers},
+      ),
+    );
+    final sfxContext = AudioContext(
+      android: AudioContextAndroid(
+        usageType: AndroidUsageType.game,
+        contentType: AndroidContentType.sonification,
+        audioFocus: AndroidAudioFocus.none,
+      ),
+      iOS: AudioContextIOS(
+        category: AVAudioSessionCategory.playback,
+        options: {AVAudioSessionOptions.mixWithOthers},
+      ),
+    );
+
+    await _bgmPlayer.setAudioContext(bgmContext);
+    await _sfxPlayer.setAudioContext(sfxContext);
+  }
+
   void setEnabled(bool enabled) {
     _enabled = enabled;
     if (!enabled) {
@@ -30,8 +58,8 @@ class AudioService {
   Future<void> playJump() async => _playSfx('audio/jump.wav');
   Future<void> playDoubleJump() async => _playSfx('audio/jump.wav');
   Future<void> playCollision() async => _playSfx('audio/collision.wav');
-    Future<void> playScoreMilestone() async =>
-      _playSfx('audio/score_milestone.wav', volume: 0.2);
+      Future<void> playScoreMilestone() async =>
+        _playSfx('audio/score_milestone.wav', volume: 0.2);
 
   Future<void> _playSfx(String asset, {double? volume}) async {
     if (!_enabled) return;

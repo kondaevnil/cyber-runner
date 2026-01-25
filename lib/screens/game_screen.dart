@@ -39,6 +39,9 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   double _scoreAccumulator = 0;
   double _recordBannerTimer = 0;
   int _nextLevelScore = 0;
+  double _fpsAccumulator = 0;
+  int _fpsFrames = 0;
+  int _fps = 0;
 
   @override
   void initState() {
@@ -46,10 +49,15 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     _gameState.difficulty = widget.initialDifficulty;
     _applyDifficulty();
     _player = Player(x: 0, y: 0);
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
     _gameState.isPlaying = true;
     _nextLevelScore = _levelScoreStep(_gameState.level);
-    AudioService.instance.playBackground();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _ticker.start();
+        AudioService.instance.playBackground();
+      }
+    });
   }
 
   @override
@@ -131,6 +139,14 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       if (_recordBannerTimer < 0) {
         _recordBannerTimer = 0;
       }
+    }
+
+    _fpsFrames += 1;
+    _fpsAccumulator += delta;
+    if (_fpsAccumulator >= 1) {
+      _fps = _fpsFrames;
+      _fpsFrames = 0;
+      _fpsAccumulator = 0;
     }
 
     setState(() {});
@@ -228,6 +244,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     _applyDifficulty();
     _scoreAccumulator = 0;
     _nextLevelScore = _levelScoreStep(_gameState.level);
+    AudioService.instance.playBackground();
   }
 
   int _levelScoreStep(int level) {
@@ -274,9 +291,14 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
                   ],
                 ),
               ),
+              Positioned(
+                top: 80,
+                right: 20,
+                child: _HudChip(label: 'FPS: $_fps'),
+              ),
               if (_gameState.score >= GameRules.scoreToUnlockDoubleJump)
                 Positioned(
-                  top: 80,
+                  top: 120,
                   left: 20,
                   child: Text(
                     'Double Jump Unlocked',
@@ -288,7 +310,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
                 ),
               if (_recordBannerTimer > 0)
                 Positioned(
-                  top: 120,
+                  top: 160,
                   left: 20,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
