@@ -33,6 +33,10 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Project-specific
+instructions.md
+ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md
+
 # Symbolication related
 app.*.symbols
 
