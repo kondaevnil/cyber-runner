@@ -302,7 +302,7 @@ class _GameScreenState extends State<GameScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _HudChip(label: 'Score: ${_gameState.score}'),
-                    _HudChip(label: 'Level: ${_gameState.level}'),
+                    _HudChip(label: 'Current Difficulty: ${_gameState.level}'),
                   ],
                 ),
               ),
