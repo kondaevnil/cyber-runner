@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/storage_service.dart';
 import '../services/audio_service.dart';
+import '../services/rustore_service.dart';
 import '../utils/constants.dart';
 import 'game_screen.dart';
 
@@ -52,6 +53,64 @@ class _MenuScreenState extends State<MenuScreen>
           initialDifficulty: _difficulty,
         ),
       ),
+    );
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (!RuStoreService.instance.isSupported) {
+      _showSnack('Проверка обновлений доступна только на Android');
+      return;
+    }
+    try {
+      final available = await RuStoreService.instance.checkForUpdate();
+      if (!mounted) {
+        return;
+      }
+      if (!available) {
+        _showSnack('Обновлений нет');
+        return;
+      }
+      final resultCode = await RuStoreService.instance.startFlexibleUpdate();
+      if (!mounted) {
+        return;
+      }
+      if (resultCode == 0) {
+        _showSnack('Обновление отменено');
+      } else {
+        _showSnack('Загрузка обновления началась');
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _showSnack('Ошибка проверки обновлений');
+    }
+  }
+
+  Future<void> _requestReview() async {
+    if (!RuStoreService.instance.isSupported) {
+      _showSnack('Отзывы доступны только на Android');
+      return;
+    }
+    try {
+      final launched = await RuStoreService.instance.requestAndLaunchReview();
+      if (!mounted) {
+        return;
+      }
+      if (!launched) {
+        _showSnack('Не удалось показать форму отзыва');
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _showSnack('Ошибка запуска формы отзыва');
+    }
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
@@ -127,7 +186,7 @@ class _MenuScreenState extends State<MenuScreen>
                     const Icon(Icons.volume_up, color: Colors.white70),
                     Switch(
                       value: _soundEnabled,
-                      activeColor: GameColors.accent,
+                      activeThumbColor: GameColors.accent,
                       onChanged: (value) async {
                         setState(() => _soundEnabled = value);
                         AudioService.instance.setEnabled(value);
@@ -157,7 +216,31 @@ class _MenuScreenState extends State<MenuScreen>
                       color: Colors.white,
                     ),
                   ),
-                )
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _checkForUpdates,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: GameColors.accent.withOpacity(0.6)),
+                    foregroundColor: Colors.white70,
+                  ),
+                  child: Text(
+                    'ПРОВЕРИТЬ ОБНОВЛЕНИЯ',
+                    style: GoogleFonts.rajdhani(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _requestReview,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: GameColors.accent.withOpacity(0.6)),
+                    foregroundColor: Colors.white70,
+                  ),
+                  child: Text(
+                    'ОСТАВИТЬ ОТЗЫВ',
+                    style: GoogleFonts.rajdhani(fontWeight: FontWeight.bold),
+                  ),
+                ),
               ],
             ),
           ),
